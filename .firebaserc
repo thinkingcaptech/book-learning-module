@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "book-learning-module",
+    "vessel": "b2c1-project",
+    "ALchemy": "book-learning-module"
+  },
+  "targets": {},
+  "etags": {}
+}
