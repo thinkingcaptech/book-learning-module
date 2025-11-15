@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="flameGradient" x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd89b"/>
+      <stop offset="1" stop-color="#ff7e5f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#031a1b" stroke="#ffdf80" stroke-width="1.5"/>
+  <path
+    d="M32 12c4 6 8 11 8 18 0 5-3 9-8 13-5-4-8-8-8-13 0-7 4-12 8-18z"
+    fill="url(#flameGradient)"
+    stroke="#ffdf80"
+    stroke-width="1.4"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M32 23c-1.5 2.2-3 4.5-3 7 0 2.6 1.1 4.6 3 6.6 1.9-2 3-4 3-6.6 0-2.5-1.5-4.8-3-7z"
+    fill="#ffe9c6"
+    opacity="0.8"
+  />
+</svg>

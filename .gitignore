@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+_site/
+
+# Firebase
+.firebase/
+
+# Environment variables
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+nul
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary files
+*.tmp
+*.temp

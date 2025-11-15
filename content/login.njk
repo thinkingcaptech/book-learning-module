@@ -1,0 +1,45 @@
+---
+layout: base.njk
+title: "Login · Digital Alchemy"
+pageType: login
+requiresAuth: false
+---
+<section class="auth-panel glass-panel">
+  <p class="eyebrow">Account</p>
+  <h2>Enter the Citadel</h2>
+  <p>Authenticate with email and password to unlock your synced notes, practicum logs, and audit history.</p>
+
+  <form id="authForm" class="auth-form" novalidate>
+    <input
+      type="text"
+      id="displayName"
+      name="displayName"
+      placeholder="Preferred name (new accounts)"
+      autocomplete="name"
+    />
+    <input
+      type="email"
+      id="authEmail"
+      name="email"
+      placeholder="Email address"
+      autocomplete="email"
+      required
+    />
+    <input
+      type="password"
+      id="authPassword"
+      name="password"
+      placeholder="Password"
+      autocomplete="current-password"
+      required
+      minlength="6"
+    />
+    <button type="submit" class="btn btn-primary" data-auth-intent="login">
+      Log In
+    </button>
+    <button type="button" class="btn btn-secondary" id="toggleAuthMode">
+      Need an account? Create one
+    </button>
+    <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
+  </form>
+</section>

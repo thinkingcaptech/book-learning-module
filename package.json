@@ -1,0 +1,19 @@
+{
+  "name": "book-learning-module",
+  "version": "1.0.0",
+  "description": "30-day learning module powered by Eleventy with Firebase Auth + Firestore sync.",
+  "main": ".eleventy.js",
+  "scripts": {
+    "dev": "npx @11ty/eleventy --serve",
+    "prebuild": "rimraf _site",
+    "build": "npx @11ty/eleventy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@11ty/eleventy": "^3.0.0",
+    "rimraf": "^6.1.0"
+  }
+}

@@ -1,0 +1,21 @@
+---
+layout: base.njk
+title: {{ title }}
+---
+
+# {{ title }}
+
+<div id="original-content" hidden>{{ content | safe }}</div>
+
+{{ content | safe }}
+
+<textarea id="answer" data-response-field="answer" rows="10" class="w-full p-2 border border-gray-300 rounded"></textarea>
+
+<button id="saveAndContinue" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mt-4">
+  Save and Continue
+</button>
+
+<div id="reflection-container" class="mt-8 hidden">
+  <h2 class="text-2xl font-bold mb-4">AI Reflection</h2>
+  <div id="reflection-content" class="p-4 border border-gray-200 rounded bg-gray-50"></div>
+</div>

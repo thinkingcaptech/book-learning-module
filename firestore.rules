@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /responses/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Comments system rules
+    match /comments/{dayId}/messages/{messageId} {
+      // Anyone can read comments
+      allow read: if true;
+
+      // Only authenticated users can create comments
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userName is string
+        && request.resource.data.userEmail is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.likes == 0
+        && request.resource.data.likedBy.size() == 0;
+
+      // Only comment author can delete their own comments
+      allow delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      // Users can update likes only
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'likedBy'])
+        && (
+          // Adding a like
+          (request.resource.data.likes == resource.data.likes + 1
+           && request.resource.data.likedBy.size() == resource.data.likedBy.size() + 1
+           && request.resource.data.likedBy.hasAll(resource.data.likedBy)
+           && request.resource.data.likedBy.hasAny([request.auth.uid]))
+          ||
+          // Removing a like
+          (request.resource.data.likes == resource.data.likes - 1
+           && request.resource.data.likedBy.size() == resource.data.likedBy.size() - 1
+           && resource.data.likedBy.hasAll(request.resource.data.likedBy)
+           && resource.data.likedBy.hasAny([request.auth.uid]))
+        );
+    }
+  }
+}

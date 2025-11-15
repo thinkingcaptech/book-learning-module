@@ -1,0 +1,44 @@
+---
+layout: base.njk
+title: "30 Days of Influence"
+pageType: home
+requiresAuth: false
+---
+<section class="aurilux-hero">
+  <video
+    class="hero-video"
+    src="/media/aurilux-loop.mp4"
+    poster="/images/logo.svg"
+    autoplay
+    muted
+    loop
+    playsinline
+  ></video>
+  <div class="hero-overlay glass-panel">
+    <img
+      src="/images/logo.svg"
+      alt="AuriLux sigil"
+      class="hero-sigil"
+      width="120"
+      height="120"
+      loading="lazy"
+    />
+    <p class="eyebrow">The Citadel Opens</p>
+    <h2>Awaken the 30-day crucible.</h2>
+    <p>
+      Let each day's reading forge your focus, practicum, and audit rituals. Progress syncs securely through Firebase Auth and
+      Firestore so you never lose the thread of transformation.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary aurilux-trigger" href="/day-01/" data-aurilux-destination="/day-01/">
+        Enter Day 01
+      </a>
+      <a class="btn btn-secondary aurilux-trigger" href="/login/" data-aurilux-destination="/login/">
+        Return as Adept
+      </a>
+      <a class="btn btn-link aurilux-trigger" href="/day-01/" data-aurilux-destination="/day-01/">
+        View the Curriculum →
+      </a>
+    </div>
+  </div>
+</section>

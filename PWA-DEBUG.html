@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Debug Helper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        h1 { color: #d4a574; }
+        .status-box {
+            background: #2b2b2b;
+            border: 2px solid #444;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status-item {
+            padding: 10px;
+            margin: 10px 0;
+            background: #1a1a1a;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-label { font-weight: bold; }
+        .status-value {
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .warning { color: #facc15; }
+        button {
+            background: #d4a574;
+            color: #1a0a0c;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #e0b584;
+        }
+        #log {
+            background: #000;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #444;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>AuriLux PWA Debug Helper</h1>
+
+    <div class="status-box">
+        <h2>PWA Installability Check</h2>
+        <div class="status-item">
+            <span class="status-label">Service Worker Support:</span>
+            <span class="status-value" id="sw-support">Checking...</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Service Worker Status:</span>
+            <span class="status-value" id="sw-status">Checking...</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Manifest Loaded:</span>
+            <span class="status-value" id="manifest-status">Checking...</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Install Prompt Available:</span>
+            <span class="status-value" id="install-prompt">Checking...</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">HTTPS/Localhost:</span>
+            <span class="status-value" id="https-status">Checking...</span>
+        </div>
+    </div>
+
+    <div class="status-box">
+        <h2>Actions</h2>
+        <button onclick="checkManifest()">Test Manifest Load</button>
+        <button onclick="checkServiceWorker()">Check Service Worker</button>
+        <button onclick="triggerInstall()">Trigger Install Prompt</button>
+        <button onclick="clearLogs()">Clear Logs</button>
+    </div>
+
+    <div class="status-box">
+        <h2>Event Log</h2>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        let deferredPrompt = null;
+        const log = document.getElementById('log');
+
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const timestamp = new Date().toLocaleTimeString();
+            entry.innerHTML = `<span class="${type}">[${timestamp}] ${message}</span>`;
+            log.insertBefore(entry, log.firstChild);
+        }
+
+        function clearLogs() {
+            log.innerHTML = '';
+        }
+
+        // Check Service Worker Support
+        function checkSWSupport() {
+            const supported = 'serviceWorker' in navigator;
+            const el = document.getElementById('sw-support');
+            el.textContent = supported ? 'Yes' : 'No';
+            el.className = 'status-value ' + (supported ? 'success' : 'error');
+            addLog(`Service Worker support: ${supported ? 'Yes' : 'No'}`, supported ? 'success' : 'error');
+            return supported;
+        }
+
+        // Check Service Worker Status
+        async function checkServiceWorker() {
+            if (!checkSWSupport()) return;
+
+            try {
+                const registration = await navigator.serviceWorker.getRegistration();
+                const el = document.getElementById('sw-status');
+
+                if (registration) {
+                    const state = registration.active ? 'Active' :
+                                 registration.installing ? 'Installing' :
+                                 registration.waiting ? 'Waiting' : 'Unknown';
+                    el.textContent = state;
+                    el.className = 'status-value success';
+                    addLog(`Service Worker status: ${state}`, 'success');
+                    addLog(`SW Scope: ${registration.scope}`, 'info');
+                } else {
+                    el.textContent = 'Not Registered';
+                    el.className = 'status-value error';
+                    addLog('Service Worker not registered', 'error');
+                }
+            } catch (error) {
+                addLog(`SW Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Check Manifest
+        async function checkManifest() {
+            try {
+                const response = await fetch('/manifest.json');
+                if (response.ok) {
+                    const manifest = await response.json();
+                    document.getElementById('manifest-status').textContent = 'Yes';
+                    document.getElementById('manifest-status').className = 'status-value success';
+                    addLog('Manifest loaded successfully', 'success');
+                    addLog(`App name: ${manifest.name}`, 'info');
+                    addLog(`Icons: ${manifest.icons?.length || 0}`, 'info');
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                document.getElementById('manifest-status').textContent = 'No';
+                document.getElementById('manifest-status').className = 'status-value error';
+                addLog(`Manifest error: ${error.message}`, 'error');
+            }
+        }
+
+        // Check HTTPS
+        function checkHTTPS() {
+            const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            const el = document.getElementById('https-status');
+            el.textContent = isSecure ? 'Yes' : 'No (Required!)';
+            el.className = 'status-value ' + (isSecure ? 'success' : 'error');
+            addLog(`Secure context: ${isSecure ? 'Yes' : 'No'}`, isSecure ? 'success' : 'error');
+        }
+
+        // Trigger Install
+        function triggerInstall() {
+            if (deferredPrompt) {
+                addLog('Triggering install prompt...', 'info');
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        addLog('User accepted the install prompt', 'success');
+                    } else {
+                        addLog('User dismissed the install prompt', 'warning');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                addLog('No install prompt available. Either already installed, not installable yet, or browser doesn\'t support it.', 'warning');
+            }
+        }
+
+        // Listen for beforeinstallprompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const el = document.getElementById('install-prompt');
+            el.textContent = 'Yes';
+            el.className = 'status-value success';
+            addLog('beforeinstallprompt event fired! App is installable.', 'success');
+        });
+
+        // Listen for appinstalled
+        window.addEventListener('appinstalled', () => {
+            addLog('App was installed successfully!', 'success');
+            deferredPrompt = null;
+        });
+
+        // Initialize checks
+        window.addEventListener('load', () => {
+            addLog('PWA Debug Helper loaded', 'info');
+            checkSWSupport();
+            checkHTTPS();
+            checkServiceWorker();
+            checkManifest();
+
+            const el = document.getElementById('install-prompt');
+            el.textContent = 'Waiting...';
+            el.className = 'status-value warning';
+
+            setTimeout(() => {
+                if (!deferredPrompt) {
+                    el.textContent = 'Not yet';
+                    el.className = 'status-value error';
+                    addLog('No install prompt after 3 seconds. Check PWA criteria.', 'warning');
+                }
+            }, 3000);
+        });
+
+        // Listen for service worker updates
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                addLog('Service Worker controller changed', 'info');
+            });
+        }
+    </script>
+</body>
+</html>

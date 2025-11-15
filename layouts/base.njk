@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% set pageUrl = page.url or '/' %}
+  {% set isDayPage = pageUrl | startsWith('/day-') %}
+  {% set resolvedPageType = pageType | default(false) %}
+  {% if not resolvedPageType %}
+    {% if isDayPage %}
+      {% set resolvedPageType = "day" %}
+    {% else %}
+      {% set resolvedPageType = "general" %}
+    {% endif %}
+  {% endif %}
+  {% set resolvedRequiresAuth = requiresAuth | default(isDayPage) %}
+  {% set dayIdentifier = "" %}
+  {% if isDayPage %}
+    {% set dayIdentifier = pageUrl | replace('/', '') %}
+    {% set nextDayUrl = "" %}
+    {% for entry in collections.days %}
+      {% if entry.url == page.url %}
+        {% if loop.index < collections.days | length %}
+          {% set nextDayUrl = collections.days[loop.index].url %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% set requiresAuthString = "false" %}
+  {% if resolvedRequiresAuth %}
+    {% set requiresAuthString = "true" %}
+  {% endif %}
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title or "Digital Alchemy Learning Module" }}</title>
+    <meta
+      name="description"
+      content="{{ description or 'A 30-day praxis for mastering influence through daily study, focus, practicum, and audit rituals.' }}"
+    />
+    <meta name="theme-color" content="#2b0f12" />
+
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="AuriLux" />
+    <link rel="apple-touch-icon" href="/images/icons/aurilux-coin-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/images/icons/aurilux-coin-512.png" />
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Lato:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/main.css" />
+    <link rel="stylesheet" href="/styles/comments.css" />
+  </head>
+  <body
+    data-day-id="{{ dayIdentifier }}"
+    data-page-type="{{ resolvedPageType }}"
+    data-requires-auth="{{ requiresAuthString }}"
+  >
+    <button id="heroThemeToggle" class="hero-theme-toggle" aria-label="Toggle theme">
+      <span class="theme-icon">🌙</span>
+    </button>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-cluster">
+          <a href="/" class="brand-sigil" aria-label="Return to the AuriLux Citadel">
+            <img src="/images/logo.svg" alt="AuriLux sigil" loading="lazy" width="64" height="64" />
+          </a>
+          <div>
+            <p class="eyebrow">The Citadel Curriculum</p>
+            <h1 class="site-title">
+              <a href="/">30 Day Art of Influence</a>
+            </h1>
+          </div>
+        </div>
+        <nav class="primary-nav" aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/login/">Login</a>
+          <div class="day-switcher" aria-haspopup="true">
+            <span>Jump to Day</span>
+            <div class="day-switcher__panel">
+              {% for day in collections.days %}
+                <a href="{{ day.url }}">{{ day.data.title }}</a>
+              {% endfor %}
+            </div>
+          </div>
+          <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+            <span class="theme-toggle-text">Day</span>
+          </button>
+        </nav>
+        <div class="auth-widget">
+          <p id="userGreeting" class="user-greeting">Guest</p>
+          <button id="authPrimaryAction" class="btn btn-link">Login</button>
+          <button id="signOutButton" class="btn btn-secondary" hidden>Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container page-content">
+      {% if isDayPage %}
+        {% set focusPrompt = focusPrompt | default("What is the single shift you will embody today?") %}
+        {% set practicumPrompt = practicumPrompt | default("List the concrete experiments or outreach you will perform.") %}
+        {% set auditPrompt = auditPrompt | default("Record the single toughest audit question you faced today.") %}
+
+        <section class="glass-panel reading-panel">
+          <p class="eyebrow">Reading Assignment</p>
+          <div class="reading-body">
+            {{ content | safe }}
+          </div>
+        </section>
+
+        <div class="gamification-flyout" id="gamificationFlyout" data-state="closed">
+          <button
+            class="gamification-toggle"
+            id="gamificationToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="gamificationHud"
+          >
+            <span class="gamification-toggle__label">Luminous Ledger</span>
+            <span class="gamification-toggle__status" id="gamificationToggleStatus">Collapsed</span>
+          </button>
+          <section class="glass-panel gamification-hud" id="gamificationHud" aria-labelledby="gamificationHeading">
+            <div class="hud-heading">
+              <p class="eyebrow">Luminous Ledger</p>
+              <h3 id="gamificationHeading">Gamify your ritual</h3>
+              <p id="gamificationSummary">
+                Complete each prompt to earn XP, grow your streak, and unlock sigils from the Citadel archives.
+              </p>
+          </div>
+
+          <div class="hud-stats" role="list">
+            <article class="stat-card" role="listitem">
+              <p class="stat-label">Level</p>
+              <p class="stat-value" id="playerLevelLabel">1</p>
+            </article>
+              <article class="stat-card stat-card--xp" role="listitem">
+                <p class="stat-label">XP to next sigil</p>
+                <div
+                  class="xp-meter"
+                  id="xpProgressMeter"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="250"
+                  aria-valuenow="0"
+                >
+                  <div class="xp-meter__fill" id="xpProgressFill"></div>
+                </div>
+                <p class="stat-footnote" id="xpProgressLabel">0 / 250 XP to level 2</p>
+              </article>
+              <article class="stat-card" role="listitem">
+                <p class="stat-label">Streak</p>
+                <p class="stat-value" id="streakCount">0</p>
+              </article>
+            <article class="stat-card" role="listitem">
+              <p class="stat-label">Days Cleared</p>
+              <p class="stat-value" id="clearedCount">0 / 30</p>
+            </article>
+          </div>
+
+          <div class="stat-orb-row" aria-hidden="true">
+            <article class="stat-orb">
+              <p class="stat-orb__label">Level</p>
+              <p class="stat-orb__value" id="mobileLevelValue">1</p>
+            </article>
+            <article class="stat-orb">
+              <p class="stat-orb__label">Days Cleared</p>
+              <p class="stat-orb__value" id="mobileDaysValue">0 / 30</p>
+            </article>
+          </div>
+
+          <p class="ritual-progress" id="ritualProgressLabel">0 / 3 rituals complete</p>
+
+          <article class="ritual-crest" id="completionBanner">
+            <p class="ritual-crest__eyebrow">Ritual Crest</p>
+            <p class="ritual-crest__title" id="completionTitle">Keep the flame</p>
+            <p class="ritual-crest__note" id="completionNote">
+              Complete all three rituals to mint XP and keep your streak alive.
+            </p>
+          </article>
+
+            <div class="badge-grid" id="badgeGrid" aria-label="Unlockable sigils">
+              <article class="badge-card" data-badge-key="firstEntry">
+                <div class="badge-sigil" aria-hidden="true">
+                  <img
+                    src="/images/sigils/first-ember.svg"
+                    alt=""
+                    width="52"
+                    height="52"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <p class="badge-name">First Ember</p>
+                <p class="badge-desc">Complete any ritual day.</p>
+                <span class="badge-status">Locked</span>
+              </article>
+              <article class="badge-card" data-badge-key="fiveDayStreak">
+                <div class="badge-sigil" aria-hidden="true">
+                  <img
+                    src="/images/sigils/runic-momentum.svg"
+                    alt=""
+                    width="52"
+                    height="52"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <p class="badge-name">Runic Momentum</p>
+                <p class="badge-desc">Maintain a 5-day streak.</p>
+                <span class="badge-status">Locked</span>
+              </article>
+              <article class="badge-card" data-badge-key="tenLessons">
+                <div class="badge-sigil" aria-hidden="true">
+                  <img
+                    src="/images/sigils/archive-keeper.svg"
+                    alt=""
+                    width="52"
+                    height="52"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <p class="badge-name">Archive Keeper</p>
+                <p class="badge-desc">Finish 10 lessons.</p>
+                <span class="badge-status">Locked</span>
+              </article>
+              <article class="badge-card" data-badge-key="fullCourse">
+                <div class="badge-sigil" aria-hidden="true">
+                  <img
+                    src="/images/sigils/aurilux-ascendant.svg"
+                    alt=""
+                    width="52"
+                    height="52"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <p class="badge-name">AuriLux Ascendant</p>
+                <p class="badge-desc">Complete all 30 days.</p>
+                <span class="badge-status">Locked</span>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <section class="interactive-grid">
+          <article class="panel focus-panel" aria-labelledby="focus-heading" data-panel-field="focusReflection">
+            <div class="panel-heading">
+              <p class="eyebrow">Daily Focus</p>
+              <h3 id="focus-heading">Integrate the lesson</h3>
+            </div>
+            <textarea
+              class="alchemy-input"
+              placeholder="{{ focusPrompt }}"
+              data-response-field="focusReflection"
+            ></textarea>
+          </article>
+
+          <article class="panel practicum-panel" aria-labelledby="practicum-heading" data-panel-field="practicumPlan">
+            <div class="panel-heading">
+              <p class="eyebrow">Daily Practicum</p>
+              <h3 id="practicum-heading">Forge action</h3>
+            </div>
+            <textarea
+              class="alchemy-input"
+              placeholder="{{ practicumPrompt }}"
+              data-response-field="practicumPlan"
+            ></textarea>
+          </article>
+
+          <article class="panel audit-panel" aria-labelledby="audit-heading" data-panel-field="auditAnswer">
+            <div class="panel-heading">
+              <p class="eyebrow">Audit Question</p>
+              <h3 id="audit-heading">Interrogate the work</h3>
+            </div>
+            <textarea
+              class="alchemy-input"
+              placeholder="{{ auditPrompt }}"
+              data-response-field="auditAnswer"
+            ></textarea>
+          </article>
+        </section>
+
+        <section class="ai-reflection-panel glass-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">AI-Chemical Guidance ✨</p>
+            <h3>Summon AuriLux</h3>
+          </div>
+          <p class="panel-lede">
+            Fuse today's reading, Daily Focus, Daily Practicum, and Audit answers into a distilled reflection with your luminous guide.
+          </p>
+          <button class="btn btn-primary" id="aiReflectionButton" type="button">
+            Invoke AuriLux
+          </button>
+          <p id="aiReflectionStatus" class="form-message" role="status" aria-live="polite"></p>
+          <div id="aiReflectionOutput" class="ai-reflection" hidden></div>
+        </section>
+
+        <!-- Community Comments Section -->
+        <section class="comments-section" id="commentsSection">
+          <div class="comments-header">
+            <h3>Community Reflections</h3>
+            <p>Share your insights and connect with fellow seekers on this day's journey.</p>
+          </div>
+
+          <!-- Comment Form (shown when logged in) -->
+          <form class="comment-form" id="commentForm" hidden>
+            <textarea
+              id="commentInput"
+              placeholder="Share your reflection on today's lesson..."
+              maxlength="500"
+            ></textarea>
+            <div class="comment-form-footer">
+              <span class="char-counter" id="charCount">0/500</span>
+              <button type="submit" class="comment-submit-btn" id="commentSubmit" disabled>
+                Post Comment
+              </button>
+            </div>
+          </form>
+
+          <!-- Login Prompt (shown when not logged in) -->
+          <div class="login-prompt" id="loginPrompt" hidden>
+            <p>Please <a href="/login/">log in</a> to share your reflections with the community.</p>
+          </div>
+
+          <!-- Loading State -->
+          <div class="comments-loading" id="commentsLoading" hidden>
+            <p>Loading reflections...</p>
+          </div>
+
+          <!-- Comments List -->
+          <div class="comments-list" id="commentsList"></div>
+        </section>
+
+        <section class="next-day-nav">
+          {% if nextDayUrl %}
+            <button
+              class="btn btn-aurilux"
+              id="nextDayButton"
+              type="button"
+              data-next-day-url="{{ nextDayUrl }}"
+            >
+              AuriLux → Next Day
+            </button>
+          {% else %}
+            <p class="completion-note">AuriLux bows—your 30-day transmutation is complete.</p>
+          {% endif %}
+        </section>
+
+        <div id="saveStatus" class="save-status" role="status" aria-live="polite"></div>
+      {% else %}
+        {{ content | safe }}
+      {% endif %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>&copy; {{ "now" | year }} The Citadel Teaching Collective</p>
+        <p>Crafted with Eleventy - Firebase Auth - Firestore</p>
+      </div>
+    </footer>
+
+    <div class="install-banner" id="installBanner" hidden data-mode="prompt">
+      <div class="install-banner__content">
+        <p class="install-banner__title" id="installBannerTitle">Install AuriLux</p>
+        <p class="install-banner__copy" id="installBannerCopy">
+          Pin the Luminous Ledger to your home screen for instant access.
+        </p>
+      </div>
+      <div class="install-banner__cta">
+        <button class="btn btn-primary install-banner__button" id="installConfirmButton">Add</button>
+        <button class="btn btn-link install-banner__dismiss" id="installDismissButton" type="button">Later</button>
+      </div>
+    </div>
+    <div class="gamification-overlay" id="gamificationOverlay" data-active="false"></div>
+
+    {% if resolvedPageType == "home" %}
+      <div id="auriluxTransitionOverlay" class="aurilux-transition" hidden>
+        <video
+          id="auriluxTransitionVideo"
+          src="/media/aurilux-finish.mp4"
+          playsinline
+          preload="auto"
+        ></video>
+        <p class="transition-caption">AuriLux is opening the portal…</p>
+      </div>
+    {% endif %}
+
+    <script type="importmap">
+      {
+        "imports": {
+          "firebase/app": "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js",
+          "firebase/auth": "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js",
+          "firebase/firestore": "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js",
+          "firebase/functions": "https://www.gstatic.com/firebasejs/11.0.1/firebase-functions.js"
+        }
+      }
+    </script>
+    <script type="module" src="/scripts/app.js"></script>
+    <script type="module" src="/scripts/comments.js"></script>
+  </body>
+</html>

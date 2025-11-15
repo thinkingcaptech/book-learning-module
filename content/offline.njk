@@ -1,0 +1,121 @@
+---
+layout: base.njk
+title: Offline - AuriLux
+description: You are currently offline
+permalink: /offline/
+eleventyExcludeFromCollections: true
+---
+
+<main class="offline-page">
+  <div class="container">
+    <section class="offline-message">
+      <div class="offline-icon">
+        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <h1 class="offline-title">You Are Offline</h1>
+      <p class="offline-description">
+        The AuriLux connection has been severed. Please check your network connection and try again.
+      </p>
+      <p class="offline-note">
+        Your progress has been preserved locally. Once reconnected, your journey will continue seamlessly.
+      </p>
+      <div class="offline-actions">
+        <button onclick="window.location.reload()" class="btn btn--primary">
+          Reconnect to AuriLux
+        </button>
+        <a href="/" class="btn btn--secondary">
+          Return to Citadel
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<style>
+  .offline-page {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .offline-message {
+    text-align: center;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .offline-icon {
+    color: var(--aurilux-copper, #d4a574);
+    margin-bottom: 2rem;
+  }
+
+  .offline-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--aurilux-copper, #d4a574);
+  }
+
+  .offline-description {
+    font-size: 1.125rem;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .offline-note {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+
+  .offline-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+  }
+
+  .btn--primary {
+    background: var(--aurilux-copper, #d4a574);
+    color: #1a0a0c;
+    font-weight: 600;
+  }
+
+  .btn--primary:hover {
+    background: #e0b584;
+    transform: translateY(-2px);
+  }
+
+  .btn--secondary {
+    background: transparent;
+    color: var(--aurilux-copper, #d4a574);
+    border: 2px solid var(--aurilux-copper, #d4a574);
+  }
+
+  .btn--secondary:hover {
+    background: rgba(212, 165, 116, 0.1);
+    transform: translateY(-2px);
+  }
+</style>

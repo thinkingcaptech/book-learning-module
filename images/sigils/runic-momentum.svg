@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="runicArc" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9dfff5" />
+      <stop offset="1" stop-color="#3bd1ff" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#021217" stroke="#74f0ff" stroke-width="1.5" />
+  <path
+    d="M19 23c4.5-5 11-8 18-8 6.5 0 12.5 2.8 17 7.3L49 30c-3.1-3.4-7.5-5.3-12-5.3-4.3 0-8.4 1.8-11.4 4.8z"
+    fill="url(#runicArc)"
+    opacity="0.9"
+  />
+  <path
+    d="M17 33c4.5 5 11 8 18 8 6.5 0 12.5-2.8 17-7.3L47 26c-3.1 3.4-7.5 5.3-12 5.3-4.3 0-8.4-1.8-11.4-4.8z"
+    fill="none"
+    stroke="url(#runicArc)"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+  <circle cx="32" cy="32" r="6" fill="#031f26" stroke="#74f0ff" stroke-width="1.4" />
+  <path d="M32 27v5l3 3" fill="none" stroke="#74f0ff" stroke-width="1.6" stroke-linecap="round" />
+</svg>
