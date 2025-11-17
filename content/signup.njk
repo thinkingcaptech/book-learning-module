@@ -1,0 +1,56 @@
+---
+layout: base.njk
+title: "Join AuriLux"
+pageType: signup
+requiresAuth: false
+---
+<section class="auth-panel glass-panel">
+  <p class="eyebrow">Start Your Praxis</p>
+  <h2>Create an Adept Account</h2>
+  <p>Share your calling card so peers can discover your craft and send you direct messages inside the Citadel.</p>
+
+  <form id="authForm" class="auth-form" novalidate>
+    <label>
+      Preferred Name
+      <input
+        type="text"
+        id="displayName"
+        name="displayName"
+        placeholder="e.g. Lyra Talbot"
+        autocomplete="name"
+        required
+      />
+    </label>
+    <label>
+      Email
+      <input
+        type="email"
+        id="authEmail"
+        name="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        required
+      />
+    </label>
+    <label>
+      Password
+      <input
+        type="password"
+        id="authPassword"
+        name="password"
+        placeholder="Minimum 6 characters"
+        autocomplete="new-password"
+        required
+        minlength="6"
+      />
+    </label>
+    <button type="submit" class="btn btn-primary" data-auth-intent="signup">
+      Create Account
+    </button>
+    <p class="auth-switch">
+      Already have an account?
+      <a href="/login/">Return to login</a>
+    </p>
+    <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
+  </form>
+</section>

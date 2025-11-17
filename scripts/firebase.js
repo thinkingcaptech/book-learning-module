@@ -5,7 +5,8 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBttRYxxHXjc3iFKR7cGeV--5kU6Fh4hg4",
+  // Updated API key (previous one was expired)
+  apiKey: "AIzaSyDlG8O_MJ0wGVcCrSKLDOblwT74V9FDWd4",
   authDomain: "book-learning-module.firebaseapp.com",
   projectId: "book-learning-module",
   storageBucket: "book-learning-module.firebasestorage.app",

@@ -1131,7 +1131,7 @@ body[data-theme="light"] .theme-toggle::before {
 
 .day-switcher__panel {
   position: absolute;
-  top: 140%;
+  top: 105%;
   left: 0;
   width: 220px;
   max-height: 260px;
@@ -1246,6 +1246,7 @@ body[data-theme="light"] .theme-toggle::before {
   body[data-page-type="day"] .completion-banner,
   body[data-page-type="day"] .interactive-grid,
   body[data-page-type="day"] .ai-reflection-panel,
+  body[data-page-type="day"] .comments-section,
   body[data-page-type="day"] .next-day-nav,
   body[data-page-type="day"] #saveStatus {
     grid-column: 1;
@@ -1270,34 +1271,38 @@ body[data-theme="light"] .theme-toggle::before {
   padding: 2rem;
 }
 
-/* Force light text in dark panels even in light mode */
+/* Light-mode card treatment: parchment boxes with gold details,
+   applied across hero panels, ritual panels, comments, and gamification. */
 body[data-theme="light"] .glass-panel,
-body[data-theme="light"] .glass-panel *,
+body[data-theme="light"] .panel,
 body[data-theme="light"] .gamification-hud,
-body[data-theme="light"] .gamification-hud *,
-body[data-theme="light"] .gamification-toggle,
-body[data-theme="light"] .gamification-toggle *,
-body[data-theme="light"] .reading-panel,
-body[data-theme="light"] .reading-panel *,
-body[data-theme="light"] .reading-body,
-body[data-theme="light"] .completion-banner,
-body[data-theme="light"] .completion-banner *,
-body[data-theme="light"] .install-banner,
-body[data-theme="light"] .install-banner * {
-  color: #F0F0F0 !important;
+body[data-theme="light"] .comments-section {
+  background: #fbf6ed;
+  border-radius: 18px;
+  border: 1px solid rgba(137, 111, 36, 0.35);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+body[data-theme="light"] .glass-panel,
+body[data-theme="light"] .gamification-hud,
+body[data-theme="light"] .panel,
+body[data-theme="light"] .comments-section {
+  color: var(--text-primary);
 }
 
 body[data-theme="light"] .glass-panel h1,
 body[data-theme="light"] .glass-panel h2,
 body[data-theme="light"] .glass-panel h3,
+body[data-theme="light"] .panel h3,
 body[data-theme="light"] .gamification-hud h1,
 body[data-theme="light"] .gamification-hud h2,
-body[data-theme="light"] .gamification-hud h3,
-body[data-theme="light"] .reading-panel h1,
-body[data-theme="light"] .reading-panel h2,
-body[data-theme="light"] .reading-panel h3,
-body[data-theme="light"] .install-banner__title {
-  color: #D4AF37 !important;
+body[data-theme="light"] .gamification-hud h3 {
+  color: var(--text-accent);
+  -webkit-text-fill-color: var(--text-accent);
+  background: none;
+  animation: none;
 }
 
 .eyebrow {
@@ -1329,13 +1334,15 @@ body[data-theme="light"] .install-banner__title {
 
 .panel {
   background: var(--bg-secondary);
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 16px;
   padding: 1.75rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
 }
 
 .panel-heading h3 {
@@ -1391,6 +1398,11 @@ body[data-theme="light"] .install-banner__title {
   min-height: 120px;
   position: relative;
   overflow: hidden;
+}
+
+body[data-theme="light"] .ai-reflection {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(137, 111, 36, 0.5);
 }
 
 .ai-reflection--celebrate {

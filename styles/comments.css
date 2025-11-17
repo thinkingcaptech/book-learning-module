@@ -16,6 +16,14 @@ AURILUX COMMENTS SYSTEM STYLES
     inset 0 0 30px rgba(212, 175, 55, 0.05);
 }
 
+/* On lesson pages, keep comments centered under the main content
+   so they don't sit underneath the gamification HUD on wide screens. */
+body[data-page-type="day"] .comments-section {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .comments-header {
   margin-bottom: 2rem;
 }

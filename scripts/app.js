@@ -18,6 +18,8 @@ const body = document.body;
 const dayId = body.dataset.dayId || null;
 const requiresAuth = body.dataset.requiresAuth === "true";
 const pageType = body.dataset.pageType || "general";
+const prevDayUrl = body.dataset.prevDayUrl || "";
+const nextDayUrlFromBody = body.dataset.nextDayUrl || "";
 const saveStatusEl = document.getElementById("saveStatus");
 const aiButton = document.getElementById("aiReflectionButton");
 const aiStatus = document.getElementById("aiReflectionStatus");
@@ -60,10 +62,10 @@ const authForm = document.getElementById("authForm");
 const emailInput = document.getElementById("authEmail");
 const passwordInput = document.getElementById("authPassword");
 const displayNameInput = document.getElementById("displayName");
-const toggleAuthMode = document.getElementById("toggleAuthMode");
 const authMessage = document.getElementById("authMessage");
 
-let authMode = "login";
+// Derive auth mode from page type so dedicated login/signup pages behave correctly.
+let authMode = pageType === "signup" ? "signup" : "login";
 let currentUser = null;
 const debounceRegistry = new Map();
 const functionsInstance = getFunctions(app, "us-central1");
@@ -108,6 +110,83 @@ const gamificationState = {
   completedDays: {},
   achievements: {},
   lastCompletionDate: null,
+};
+
+const getBestDisplayName = (user) => {
+  if (!user) return "Adept";
+  if (user.displayName && user.displayName.trim()) return user.displayName.trim();
+  if (user.email) {
+    const [handle] = user.email.split("@");
+    if (handle) return handle;
+  }
+  return "Adept";
+};
+
+const getResumeDayNumber = () => {
+  const completed = gamificationState.completedDays || {};
+  let maxDay = 0;
+  Object.keys(completed).forEach((key) => {
+    const match = key.match(/day-(\d+)/i);
+    if (!match) return;
+    const numeric = parseInt(match[1], 10);
+    if (!Number.isNaN(numeric)) {
+      maxDay = Math.max(maxDay, numeric);
+    }
+  });
+  if (maxDay <= 0) {
+    return 1;
+  }
+  return Math.min(maxDay + 1, TOTAL_DAYS);
+};
+
+const updateHomeHero = (user) => {
+  if (pageType !== "home") return;
+  const heroOverlay = document.querySelector(".aurilux-hero .hero-overlay");
+  if (!heroOverlay) return;
+
+  const eyebrow = heroOverlay.querySelector(".eyebrow");
+  const heading = heroOverlay.querySelector("h2");
+  const bodyCopy = heroOverlay.querySelector("p:not(.eyebrow)");
+  const actions = heroOverlay.querySelector(".hero-actions");
+  const primaryCta = actions?.querySelector(".btn-primary");
+  const secondaryCta = actions?.querySelector(".btn-secondary");
+
+  if (!user) {
+    // Keep default copy and CTAs for guests.
+    return;
+  }
+
+  const name = getBestDisplayName(user);
+  const resumeDay = getResumeDayNumber();
+  const cleared = gamificationState.totalCleared || 0;
+  const streak = gamificationState.streak || 0;
+  const paddedDay = String(resumeDay).padStart(2, "0");
+  const resumeHref = `/day-${paddedDay}/`;
+
+  if (eyebrow) {
+    eyebrow.textContent = "Welcome back";
+  }
+  if (heading) {
+    heading.textContent = `Welcome back, ${name}.`;
+  }
+  if (bodyCopy) {
+    const progressLabel =
+      cleared > 0 ? `${cleared}/${TOTAL_DAYS} days transmuted` : "Your crucible awaits its first spark";
+    const streakLabel = streak > 0 ? `Current streak: ${streak} day${streak === 1 ? "" : "s"}.` : "No active streak yet.";
+    bodyCopy.textContent = `${progressLabel}. ${streakLabel} Resume your ritual where you left off.`;
+  }
+
+  if (primaryCta) {
+    primaryCta.textContent = cleared > 0 ? `Resume Day ${paddedDay}` : "Begin Day 01";
+    primaryCta.href = resumeHref;
+    primaryCta.dataset.auriluxDestination = resumeHref;
+  }
+
+  if (secondaryCta) {
+    secondaryCta.textContent = "Review Day 01";
+    secondaryCta.href = DAY_ENTRY_URL;
+    secondaryCta.dataset.auriluxDestination = DAY_ENTRY_URL;
+  }
 };
 
 const DAY_ENTRY_URL = "/day-01/";
@@ -614,6 +693,7 @@ const hydrateGamificationProfile = async () => {
     gamificationState.totalCleared = Math.max(stored.totalCleared || 0, computedCleared);
     gamificationState.achievements = stored.achievements || {};
     updateGamificationUi();
+    updateHomeHero(currentUser);
   } catch (error) {
     console.error(error);
   }
@@ -634,6 +714,9 @@ const updateAuthUi = (user) => {
   if (signOutButton) {
     signOutButton.hidden = !user;
   }
+
+  // Update the personalized home hero when auth changes.
+  updateHomeHero(user);
 };
 
 const ensureSignedIn = () => {
@@ -760,25 +843,13 @@ const handleAuthSubmit = async (event) => {
       authMessage.textContent = "Signed in. Redirecting…";
     }
 
-    window.location.href = DAY_ENTRY_URL;
+    // After auth, take the user to the personalized home page instead of jumping straight to Day 01.
+    window.location.href = "/";
   } catch (error) {
     console.error(error);
     authMessage.textContent = error.message;
     authMessage.dataset.state = "error";
   }
-};
-
-const toggleMode = () => {
-  authMode = authMode === "login" ? "signup" : "login";
-  const intentButton = authForm?.querySelector("[data-auth-intent]");
-  if (intentButton) {
-    intentButton.textContent = authMode === "login" ? "Log In" : "Create Account";
-  }
-  if (toggleAuthMode) {
-    toggleAuthMode.textContent =
-      authMode === "login" ? "Need an account? Create one" : "Have an account? Sign in";
-  }
-  authMessage.textContent = "";
 };
 
 const signOutUser = async () => {
@@ -907,7 +978,8 @@ const handleAuthGuard = (user) => {
   }
 
   if (pageType === "login" && user) {
-    window.location.href = DAY_ENTRY_URL;
+    // If you're already logged in and hit the login page, send you home.
+    window.location.href = "/";
   }
 };
 
@@ -941,10 +1013,6 @@ if (signOutButton) {
 
 if (authForm) {
   authForm.addEventListener("submit", handleAuthSubmit);
-}
-
-if (toggleAuthMode) {
-  toggleAuthMode.addEventListener("click", toggleMode);
 }
 
 if (pageType === "day") {

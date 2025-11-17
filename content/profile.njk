@@ -1,0 +1,71 @@
+---
+layout: base.njk
+title: "Adept Profile"
+pageType: profile
+requiresAuth: false
+---
+<section class="profile-hero-video">
+  <video
+    class="profile-hero-video__media"
+    src="/media/aurilux-loop.mp4"
+    poster="/images/logo.svg"
+    autoplay
+    muted
+    loop
+    playsinline
+  ></video>
+  <div class="profile-hero-video__overlay">
+    <section class="profile-hero glass-panel" id="profileHero">
+      <div>
+        <p class="eyebrow" id="profileHeadline">Alchemical Adept</p>
+        <h2 id="profileName">Member of the Citadel</h2>
+        <p class="profile-handle" id="profileHandle">@username</p>
+        <p class="profile-role">
+          <span id="profileRole">Strategist</span>
+          <span></span>
+          <span id="profileCompany">Independent</span>
+        </p>
+        <p class="profile-interests" id="profileInterests">Leadership  Influence  Systems</p>
+      </div>
+      <div class="profile-actions">
+        <a class="btn btn-primary" id="profileEditTrigger" hidden>Edit Profile</a>
+      </div>
+    </section>
+  </div>
+</section>
+
+<div class="profile-status" id="profileStatus" hidden></div>
+
+<section class="profile-about glass-panel">
+  <div class="profile-about__display">
+    <h3>About</h3>
+    <p id="profileBio">
+      This adept has not written their story yet. Check back soon.
+    </p>
+  </div>
+</section>
+
+<section class="profile-goal glass-panel">
+  <div class="profile-goal__header">
+    <div>
+      <p class="eyebrow">Next Goal</p>
+      <p id="profileNextGoal">Define your next milestone inside the crucible.</p>
+    </div>
+    <div class="profile-stats">
+      <article class="profile-stat-card">
+        <p>Days Completed</p>
+        <span id="profileDays">0</span>
+      </article>
+      <article class="profile-stat-card">
+        <p>Current Streak</p>
+        <span id="profileStreak">0</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-achievements glass-panel" id="profileAchievements" hidden>
+  <h3>Achievement Ledger</h3>
+  <p class="achievement-progress" id="profileAchievementHint"></p>
+  <div class="dashboard-achievement-grid profile-achievement-grid" id="profileAchievementGrid"></div>
+</section>

@@ -1,0 +1,51 @@
+---
+layout: base.njk
+title: "Edit Profile"
+pageType: profile-edit
+requiresAuth: true
+---
+<section class="profile-hero glass-panel">
+  <div>
+    <p class="eyebrow">Profile Editor</p>
+    <h2 id="profileName">Your Public Card</h2>
+    <p class="profile-handle" id="profileHandle">@username</p>
+  </div>
+</section>
+
+<div class="profile-status" id="profileStatus" hidden></div>
+
+<section class="profile-about glass-panel">
+  <form class="profile-form" id="profileEditForm">
+    <div class="form-grid">
+      <label>
+        Username
+        <input type="text" id="profileUsernameInput" maxlength="32" placeholder="aurilux_adept" />
+      </label>
+      <label>
+        Headline
+        <input type="text" id="profileHeadlineInput" maxlength="120" placeholder="e.g. Systems Architect & Ritualist" />
+      </label>
+      <label>
+        Role
+        <input type="text" id="profileRoleInput" maxlength="80" placeholder="e.g. Founder" />
+      </label>
+      <label>
+        Company / Collective
+        <input type="text" id="profileCompanyInput" maxlength="80" placeholder="e.g. AuriLux Labs" />
+      </label>
+      <label>
+        Interests (comma separated)
+        <input type="text" id="profileInterestsInput" maxlength="200" placeholder="Leadership, Design, Influence" />
+      </label>
+      <label>
+        Next Goal
+        <input type="text" id="profileNextGoalInput" maxlength="140" placeholder="Launch Ignis cohort" />
+      </label>
+    </div>
+    <label>
+      About Me
+      <textarea id="profileBioInput" maxlength="1000" placeholder="Share how your influence praxis shows up in the world."></textarea>
+    </label>
+    <button class="btn btn-primary" type="submit">Save Profile</button>
+  </form>
+</section>

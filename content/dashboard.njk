@@ -1,0 +1,85 @@
+---
+layout: base.njk
+title: "My Citadel Dashboard"
+pageType: dashboard
+requiresAuth: true
+---
+<section class="glass-panel dashboard-hero">
+  <div>
+    <p class="eyebrow">Personal Ledger</p>
+    <h2>Welcome back to the Citadel.</h2>
+    <p>Your rituals, reflections, and community threads are synchronized here. Pick up exactly where you left off.</p>
+  </div>
+  <div class="dashboard-hero__cta">
+    <a class="btn btn-primary" id="dashboardContinue" href="/day-01/">Continue Journey</a>
+    <a class="btn btn-link" href="/day-01/#reflectionGrid">Review Today's Prompts</a>
+  </div>
+</section>
+
+<section class="dashboard-grid glass-panel" id="dashboardJourney" hidden>
+  <article class="dashboard-card">
+    <p class="dashboard-label">Days Completed</p>
+    <p class="dashboard-value" id="journeyDaysCount">0 / 30</p>
+  </article>
+  <article class="dashboard-card">
+    <p class="dashboard-label">Current Streak</p>
+    <p class="dashboard-value" id="journeyStreak">0</p>
+  </article>
+  <article class="dashboard-card">
+    <p class="dashboard-label">Reflections Written</p>
+    <p class="dashboard-value" id="journeyReflections">0</p>
+  </article>
+  <article class="dashboard-card">
+    <p class="dashboard-label">Comments Shared</p>
+    <p class="dashboard-value" id="journeyComments">0</p>
+  </article>
+</section>
+
+<section class="dashboard-activity glass-panel" id="dashboardRecent" hidden>
+  <div>
+    <h3>Recent Days</h3>
+    <ul class="activity-list" id="recentDaysList"></ul>
+  </div>
+  <div>
+    <h3>Your Recent Posts</h3>
+    <ul class="activity-list" id="recentCommentsList"></ul>
+  </div>
+  <div class="current-suggestion" id="currentSuggestion">
+    Engage with today's lesson to receive your next suggestion.
+  </div>
+</section>
+
+<section class="dashboard-activity glass-panel" id="replyAlertsSection" hidden>
+  <div>
+    <h3>Replies & Mentions</h3>
+    <ul class="activity-list" id="replyAlertsList"></ul>
+  </div>
+</section>
+
+<section class="dashboard-achievements glass-panel" id="dashboardAchievements" hidden>
+  <h3>All Achievements</h3>
+  <div class="dashboard-achievement-grid" id="dashboardAchievementGrid"></div>
+  <p class="achievement-progress" id="nextAchievementHint"></p>
+</section>
+
+<section class="dashboard-quick glass-panel" id="dashboardQuick" hidden>
+  <button class="quick-action" id="quickContinue">Continue Learning</button>
+  <button class="quick-action" id="quickReflections">Review Reflections</button>
+  <button class="quick-action" id="quickCommunity">Visit Community</button>
+</section>
+
+<section class="progress-overview glass-panel">
+  <div class="progress-overview__summary">
+    <div class="progress-indicator" id="progressIndicator">
+      <div class="progress-indicator__inner">
+        <span id="progressCount">0 / 30</span>
+        <small>Days</small>
+      </div>
+    </div>
+    <p class="progress-percentage" id="progressPercent">0% complete</p>
+  </div>
+  <div class="progress-day-wrapper">
+    <p class="progress-day-caption">Journey Ledger</p>
+    <div class="progress-day-list" id="progressDayList"></div>
+  </div>
+</section>

@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isCommentLikeUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount']) &&
+        (
+          request.resource.data.likesCount == resource.data.likesCount + 1 ||
+          request.resource.data.likesCount == resource.data.likesCount - 1
+        );
+    }
+
+    function isCommentReplyIncrement() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'repliesBy']) &&
+        request.resource.data.replies == resource.data.replies + 1 &&
+        (
+          (
+            request.resource.data.repliesBy.size() == resource.data.repliesBy.size() + 1 &&
+            request.resource.data.repliesBy.hasAll(resource.data.repliesBy) &&
+            request.resource.data.repliesBy.hasAny([request.auth.uid])
+          ) ||
+          (
+            request.resource.data.repliesBy.size() == resource.data.repliesBy.size() &&
+            request.resource.data.repliesBy == resource.data.repliesBy
+          )
+        );
+    }
+
+    function isCommentReplyDecrement() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']) &&
+        request.resource.data.replies == resource.data.replies - 1;
+    }
+
+    function isReplyLikeUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount']) &&
+        (
+          request.resource.data.likesCount == resource.data.likesCount + 1 ||
+          request.resource.data.likesCount == resource.data.likesCount - 1
+        );
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /stats/{statId} {
+        allow read: if statId == "daily";
+        allow write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Comments system rules
+    match /comments/{dayId}/messages/{messageId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userName is string
+        && request.resource.data.userEmail is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.likesCount == 0
+        && request.resource.data.replies == 0
+        && request.resource.data.repliesBy.size() == 0;
+
+      allow delete: if isAuthenticated()
+        && resource.data.userId == request.auth.uid;
+
+      allow update: if isAuthenticated()
+        && (
+          isCommentLikeUpdate()
+          || isCommentReplyIncrement()
+          || isCommentReplyDecrement()
+        );
+    }
+
+    match /comments/{dayId}/messages/{messageId}/replies/{replyId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.parentAuthorId is string
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.likesCount == 0;
+
+      allow delete: if isAuthenticated()
+        && resource.data.userId == request.auth.uid;
+
+      allow update: if isAuthenticated() && isReplyLikeUpdate();
+    }
+
+    match /comments/{dayId}/messages/{messageId}/likes/{likeId} {
+      allow read: if true;
+      allow create: if isAuthenticated()
+        && likeId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['userId', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAuthenticated() && likeId == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /comments/{dayId}/messages/{messageId}/replies/{replyId}/likes/{likeId} {
+      allow read: if true;
+      allow create: if isAuthenticated()
+        && likeId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['userId', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAuthenticated() && likeId == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /profiles/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /usernames/{handle} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // SIMPLIFIED MESSAGING RULES FOR TESTING
+    match /dmThreads/{threadId} {
+      // Very permissive - just check auth and participant membership
+      allow create: if request.auth != null
+        && request.resource.data.participants.hasAny([request.auth.uid]);
+      
+      allow read: if request.auth != null 
+        && request.auth.uid in resource.data.participants;
+      
+      allow update: if request.auth != null
+        && request.auth.uid in resource.data.participants;
+      
+      allow delete: if request.auth != null 
+        && request.auth.uid in resource.data.participants;
+
+      match /messages/{messageId} {
+        allow read: if request.auth != null
+          && request.auth.uid in get(/databases/{database}/documents/dmThreads/{threadId}).data.participants;
+        
+        allow create: if request.auth != null
+          && request.auth.uid in get(/databases/{database}/documents/dmThreads/{threadId}).data.participants
+          && request.resource.data.senderId == request.auth.uid;
+        
+        allow delete: if request.auth != null
+          && request.auth.uid in get(/databases/{database}/documents/dmThreads/{threadId}).data.participants;
+        
+        allow update: if false;
+      }
+    }
+  }
+}
